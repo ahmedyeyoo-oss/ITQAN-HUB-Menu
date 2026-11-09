@@ -1,0 +1,9 @@
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Official ITQAN HUB Logo Emblem -->
+  <!-- Upper Lime/Apple Green Shape -->
+  <path d="M12 12C12 6.5 16.5 2 22 2H54C60 2 64 6 64 12V34C64 42 58 48 48 53C36 59 24 67 12 78V12Z" fill="#84CC16"/>
+  <path d="M14 4H50C57.732 4 64 10.268 64 18V36C64 44 56 50 46 56C34 64 22 74 14 84V14C14 8.47715 18.4772 4 24 4H14Z" fill="#86C53D"/>
+
+  <!-- Lower Ocean Blue Arc -->
+  <path d="M4 100C4 84 14 68 28 54C42 41 60 36 84 36V66C68 66 54 70 44 78C35 85 28 92 24 100H4Z" fill="#005B94"/>
+</svg>

@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITQAN HUB Training F&B Menu | قائمة طعام متدربي إتقان هاب</title>
+  <meta name="description" content="ITQAN HUB Training F&B Menu Selection Application for Instructors and Attendees. Easily choose restaurant, select meals with counters, scan QR codes, and generate downloadable PDF order reports.">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- html2pdf.js for client-side PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- SheetJS (xlsx) for direct Excel (.xlsx) exports -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- QRCode.js for live projector QR code generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient Backdrop Glow -->
+  <div class="ambient-glow"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-navbar">
+    <div class="nav-container">
+      
+      <!-- Brand & Hub Name -->
+      <div class="brand-wrapper" id="btn-brand-home" title="العودة للرئيسية | Return to Home">
+        <div class="brand-logo-badge">
+          <svg viewBox="0 0 100 100" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 6H52C60 6 66 12 66 20V36C66 45 58 52 48 58C36 65 24 74 14 84V14C14 9.57715 17.5772 6 22 6H14Z" fill="#84CC16"/>
+            <path d="M4 100C4 84 14 68 28 54C42 41 60 36 84 36V66C68 66 54 70 44 78C35 85 28 92 24 100H4Z" fill="#005B94"/>
+          </svg>
+        </div>
+        
+        <div class="brand-title-group">
+          <h1>iTQAN <span class="brand-hub">HUB</span></h1>
+          <div class="brand-subtitle" id="app-nav-subtitle">Training F&B Ordering System</div>
+        </div>
+      </div>
+
+      <!-- Action Controls -->
+      <div class="nav-actions">
+        <!-- Live QR Projector Trigger -->
+        <button class="btn-pill btn-qr-nav" id="btn-open-qr-modal" title="عرض كود الـ QR للمتدربين على شاشة العرض">
+          <i class="fa-solid fa-qrcode"></i>
+          <span id="nav-qr-label">كود الـ QR للمتدربين</span>
+        </button>
+
+        <!-- Admin Dashboard Trigger -->
+        <button class="btn-pill btn-admin-nav" id="btn-open-admin" title="لوحة تحكم الإدارة | Admin Dashboard">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="nav-admin-label">لوحة الإدارة</span>
+        </button>
+
+        <!-- Session Setup Button -->
+        <button class="btn-pill btn-session-info" id="btn-open-session-modal" title="بيانات الورشة والمحاضر">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <span id="nav-session-label">بيانات التدريب</span>
+        </button>
+
+        <!-- Projector / Dark Mode Toggle -->
+        <button class="btn-pill" id="btn-toggle-projector" title="وضع شاشة العرض / الوضع الداكن">
+          <i class="fa-solid fa-display"></i>
+          <span id="label-projector-mode">شاشة العرض</span>
+        </button>
+
+        <!-- Language Switcher -->
+        <button class="btn-pill" id="btn-toggle-lang" title="تبديل اللغة / Switch Language">
+          <i class="fa-solid fa-globe"></i>
+          <span id="label-lang-switch">English</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content Viewport -->
+  <main class="main-wrapper">
+
+    <!-- Training Session Metadata Header Bar -->
+    <section class="session-bar" id="session-summary-bar">
+      <div class="session-details">
+        <div class="session-item">
+          <i class="fa-solid fa-book-open-reader"></i>
+          <div>
+            <span class="label" id="lbl-course">الدورة التدريبية</span>
+            <span class="val" id="disp-course-name">ITQAN Professional Training</span>
+          </div>
+        </div>
+
+        <div class="session-item">
+          <i class="fa-solid fa-user-tie"></i>
+          <div>
+            <span class="label" id="lbl-instructor">اسم المحاضر</span>
+            <span class="val" id="disp-instructor-name">المحاضر المسؤول</span>
+          </div>
+        </div>
+
+        <div class="session-item">
+          <i class="fa-solid fa-door-open"></i>
+          <div>
+            <span class="label" id="lbl-room">القاعة / المعمل</span>
+            <span class="val" id="disp-room-name">Main Training Lab</span>
+          </div>
+        </div>
+
+        <div class="session-item">
+          <i class="fa-solid fa-calendar-week"></i>
+          <div>
+            <span class="label" id="lbl-training-day">اليوم التدريبي</span>
+            <span class="val" id="disp-training-day"><span class="day-badge-chip" id="chip-training-day">اليوم 1 من 3</span></span>
+          </div>
+        </div>
+
+        <div class="session-item">
+          <i class="fa-solid fa-calendar-day"></i>
+          <div>
+            <span class="label" id="lbl-date">التاريخ والوقت</span>
+            <span class="val" id="disp-order-date">اليوم</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+        <button class="btn-pill btn-qr-inline" id="btn-session-show-qr">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>عرض QR المتدربين</span>
+        </button>
+
+        <button class="btn-edit-session" id="btn-quick-edit-session">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span id="lbl-edit-session-btn">تعديل البيانات</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Order Cut-Off Countdown Timer Bar -->
+    <section class="order-timer-bar" id="order-timer-container">
+      <div class="timer-display-group">
+        <div class="timer-clock-badge" id="timer-clock-badge">
+          <i class="fa-solid fa-stopwatch" id="timer-status-icon"></i>
+          <span class="timer-digits" id="timer-digits">15:00</span>
+        </div>
+        <div class="timer-text-info">
+          <strong id="timer-status-title">الوقت المتبقي لغلق باب الطلبات</strong>
+          <span id="timer-status-desc">الطلبات متاحة ومفتوحة لجميع المتدربين</span>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <div class="timer-preset-btns">
+          <button class="btn-timer-chip" data-mins="10">+10د</button>
+          <button class="btn-timer-chip active" data-mins="15">15د</button>
+          <button class="btn-timer-chip" data-mins="25">25د</button>
+          <button class="btn-timer-chip" data-mins="45">45د</button>
+        </div>
+        <button class="btn-timer-action btn-timer-start" id="btn-timer-toggle">
+          <i class="fa-solid fa-play" id="icon-timer-toggle"></i>
+          <span id="lbl-timer-toggle">بدء العد التنازلي</span>
+        </button>
+        <button class="btn-timer-action btn-timer-reset" id="btn-timer-reset" title="إعادة الضبط">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Choose Restaurant (Home Screen) -->
+    <section id="view-choose-restaurant">
+      <div class="hero-header">
+        <div class="hero-pill">
+          <i class="fa-solid fa-utensils"></i>
+          <span id="hero-tagline">قائمة وجبات المتدربين اليومية</span>
+        </div>
+        <h2 id="hero-main-title">اختر المطعم للطلب اليوم</h2>
+        <p id="hero-subtitle">يتم اختيار مطعم واحد فقط للمجموعة التدريبية، ثم يقوم المتدربون باختيار وجباتهم إما عبر مسح كود الـ QR بهواتفهم أو من خلال العدادات على الشاشة.</p>
+        
+        <div style="display: flex; gap: 0.75rem; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 1rem;">
+          <div class="rule-highlight">
+            <i class="fa-solid fa-circle-info"></i>
+            <span id="hero-rule-text">مسموح بالاختيار من مطعم واحد فقط لكل طلبية تدريب</span>
+          </div>
+
+          <button class="btn-pill" id="btn-hero-launch-qr" style="background: var(--itqan-blue-500); color: #ffffff; border: none; font-weight: 800;">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>فتح رابط / QR تسجيل المتدربين</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Restaurant Cards Grid -->
+      <div class="restaurants-grid" id="restaurants-grid-container">
+        <!-- Rendered dynamically via JavaScript -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: Meal Selection Screen (Ordering Board) -->
+    <section id="view-meal-selection" style="display: none;">
+      
+      <!-- Restaurant Header Bar -->
+      <div class="meals-view-header">
+        <div class="meals-view-left">
+          <div class="meals-restaurant-logo" id="active-restaurant-logo">
+            <!-- Active Restaurant SVG Logo -->
+          </div>
+          <div class="meals-restaurant-info">
+            <div class="restaurant-badge-tag" id="active-restaurant-badge">Seafood Special</div>
+            <h2 id="active-restaurant-name">أولاد طاطا</h2>
+            <p id="active-restaurant-desc">أسماك وجمبري ومأكولات بحرية</p>
+            <div class="hotline-chip" style="margin-top: 0.5rem;" id="active-restaurant-hotline">
+              <i class="fa-solid fa-phone"></i>
+              <span>Hotline: 28100501</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+          <button class="btn-pill" id="btn-meals-open-qr" style="background: var(--itqan-green-500); color: #0c1836; border: none; font-weight: 800;">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>QR طلب المتدربين لهذا المطعم</span>
+          </button>
+
+          <button class="btn-back-restaurants" id="btn-change-restaurant">
+            <i class="fa-solid fa-arrow-right-from-bracket" id="back-arrow-icon"></i>
+            <span id="lbl-change-restaurant-btn">تغيير المطعم</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Attendee Submissions Ribbon (Shows who ordered live via QR) -->
+      <div class="live-attendees-ribbon" id="live-attendees-container">
+        <div class="ribbon-header">
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span class="live-pulse-dot"></span>
+            <strong>المتدربون الذين سجلوا طلباتهم عبر الـ QR (<span id="live-attendee-count">0</span> متدرب):</strong>
+          </div>
+          <button class="btn-pill" id="btn-clear-attendees-list" style="padding: 0.2rem 0.6rem; font-size: 0.75rem; background: transparent; border: 1px solid var(--border-light); color: var(--text-muted);">
+            <i class="fa-solid fa-rotate-right"></i> تحديث
+          </button>
+        </div>
+        <div class="attendee-chips-wrapper" id="attendee-chips-list">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">بانتظار مسح المتدربين للـ QR لتسجيل وجباتهم تلقائياً...</span>
+        </div>
+      </div>
+
+      <!-- Meal Cards Grid with Counters -->
+      <div class="meals-grid" id="meals-grid-container">
+        <!-- Rendered dynamically via JavaScript -->
+      </div>
+    </section>
+
+    <!-- VIEW 3: Individual Attendee Self-Service Ordering Screen -->
+    <section id="view-attendee-self-order" style="display: none;">
+      <div class="attendee-order-card">
+        
+        <div class="attendee-card-header">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+            <div class="brand-logo-badge" style="width: 38px; height: 38px;">
+              <svg viewBox="0 0 100 100" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 6H52C60 6 66 12 66 20V36C66 45 58 52 48 58C36 65 24 74 14 84V14C14 9.57715 17.5772 6 22 6H14Z" fill="#84CC16"/>
+                <path d="M4 100C4 84 14 68 28 54C42 41 60 36 84 36V66C68 66 54 70 44 78C35 85 28 92 24 100H4Z" fill="#005B94"/>
+              </svg>
+            </div>
+            <h2 style="font-size: 1.4rem; font-weight: 900; color: #ffffff;">iTQAN <span style="color: var(--itqan-green-500);">HUB</span></h2>
+          </div>
+          <h3 style="font-size: 1.25rem; font-weight: 800;">تسجيل وجبة المتدرب | Training Meal Selection</h3>
+          <p style="font-size: 0.85rem; color: #cbd5e1;" id="attendee-header-session-info">Cybersecurity & Cloud Systems - Lab 101</p>
+        </div>
+
+        <div class="attendee-card-body">
+          
+          <!-- Attendee Live Countdown Badge -->
+          <div class="attendee-timer-banner" id="attendee-timer-banner">
+            <i class="fa-solid fa-stopwatch" id="attendee-timer-icon"></i>
+            <span id="attendee-timer-text">الوقت المتبقي لغلق الطلبات:</span>
+            <strong id="attendee-timer-clock">15:00</strong>
+          </div>
+
+          <!-- Expired Notice (Shown when cut-off reached) -->
+          <div class="attendee-expired-alert" id="attendee-expired-alert" style="display: none;">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <div>
+              <strong id="attendee-expired-title">تم إغلاق باب الطلبات لهذه الجلسة</strong>
+              <p id="attendee-expired-desc">انتهى الوقت المحدد لتسجيل وجبات المتدربين. لمزيد من الاستفسار يرجى مراجعة مسؤول التدريب في القاعة.</p>
+            </div>
+          </div>
+
+          <!-- Attendee Name Input Form -->
+          <div class="form-group" style="margin-bottom: 1.25rem;">
+            <label for="attendee-input-name" style="font-size: 0.95rem; font-weight: 800; color: var(--text-main);">
+              <i class="fa-solid fa-user-pen" style="color: var(--itqan-blue-500);"></i> 
+              اسم المتدرب بالكامل (Your Full Name):
+            </label>
+            <input type="text" id="attendee-input-name" class="form-control" placeholder="اكتب اسمك الثلاثي هنا..." required style="font-size: 1rem; padding: 0.85rem 1rem;">
+          </div>
+
+          <!-- Restaurant Chosen for this Batch -->
+          <div class="attendee-rest-box">
+            <div style="width: 44px; height: 44px;" id="attendee-box-rest-logo"></div>
+            <div>
+              <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">المطعم المعتمد للتدريب اليوم:</span>
+              <h4 id="attendee-box-rest-name" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">أولاد طاطا</h4>
+            </div>
+          </div>
+
+          <!-- Meals Radio / Selection List -->
+          <div style="margin-bottom: 1.25rem;">
+            <label style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem; display: block;">
+              <i class="fa-solid fa-utensils" style="color: var(--itqan-green-600);"></i> 
+              اختر وجبتك من القائمة:
+            </label>
+            <div class="attendee-meals-picker" id="attendee-meals-picker-container">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Dietary Notes -->
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="attendee-input-notes" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">
+              ملاحظات أو طلبات خاصة (مثال: بدون شطة، زيادة ثومية):
+            </label>
+            <input type="text" id="attendee-input-notes" class="form-control" placeholder="ملاحظاتك الخاصة إن وجدت...">
+          </div>
+
+          <!-- Submit Button -->
+          <button class="btn-select-restaurant" id="btn-submit-attendee-order" style="padding: 1rem; font-size: 1.1rem; width: 100%; justify-content: center; background: var(--itqan-blue-500);">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>تأكيد وإرسال طلبي</span>
+          </button>
+
+          <!-- Success Confirmation Box (Hidden by default) -->
+          <div id="attendee-success-box" style="display: none; margin-top: 1.5rem; text-align: center; background: var(--itqan-green-100); border: 2px solid var(--itqan-green-500); border-radius: var(--radius-md); padding: 1.5rem;">
+            <div style="width: 54px; height: 54px; background: var(--itqan-green-500); color: #0c1836; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.75rem; margin-bottom: 0.75rem;">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 style="color: #0c1836; font-size: 1.3rem; font-weight: 900;" id="attendee-success-title">تم استلام وتسجيل طلبك بنجاح!</h3>
+            <p style="color: #334155; font-size: 0.95rem; margin-top: 0.4rem;" id="attendee-success-desc">تمت إضافة وجبتك إلى قائمة طلبات المحاضر وسيتم التجهيز في موعد الاستراحة.</p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 4: Admin Dashboard View -->
+    <section id="view-admin-dashboard" style="display: none;">
+      
+      <!-- Admin Header Bar -->
+      <div class="admin-dashboard-header">
+        <div class="admin-header-title">
+          <div class="admin-icon-shield">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h2 id="lbl-admin-dash-title">لوحة إدارة ومتابعة الطلبات</h2>
+            <p id="lbl-admin-dash-sub">قاعدة بيانات شاملة لجميع طلبيات الوجبات وسجل تقارير الإكسيل والـ PDF</p>
+          </div>
+        </div>
+
+        <div class="admin-header-actions">
+          <button class="btn-pill btn-admin-excel" id="btn-admin-export-all-excel" title="تصدير جميع الطلبات لملف إكسيل">
+            <i class="fa-solid fa-file-excel"></i>
+            <span id="lbl-btn-export-excel">تحميل شيت إكسيل شامل (.xlsx)</span>
+          </button>
+
+          <button class="btn-pill" id="btn-admin-exit" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25);">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span id="lbl-btn-exit-admin">الرجوع للقائمة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Tab Switcher -->
+      <div class="admin-nav-tabs">
+        <button class="admin-tab-btn active" id="tab-btn-orders" data-tab="orders">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span id="lbl-tab-orders">سجل الطلبيات والتقارير متعددة الأيام</span>
+        </button>
+        <button class="admin-tab-btn" id="tab-btn-menus" data-tab="menus">
+          <i class="fa-solid fa-utensils"></i>
+          <span id="lbl-tab-menus">إدارة المطاعم وقوائم الطعام</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Orders & Multi-Day Training Reports Content -->
+      <div id="admin-tab-orders-content">
+
+        <!-- KPI Statistics Cards -->
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(0, 91, 148, 0.15); color: var(--itqan-blue-500);">
+              <i class="fa-solid fa-receipt"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label" id="lbl-stat-total-orders">إجمالي الطلبيات</span>
+              <strong class="stat-val" id="stat-total-orders">0</strong>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(132, 204, 22, 0.15); color: var(--itqan-green-600);">
+              <i class="fa-solid fa-utensils"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label" id="lbl-stat-total-meals">إجمالي الوجبات المطلوبة</span>
+              <strong class="stat-val" id="stat-total-meals">0</strong>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(16, 124, 65, 0.15); color: #107c41;">
+              <i class="fa-solid fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label" id="lbl-stat-total-costs">إجمالي التكلفة المسجلة</span>
+              <strong class="stat-val" id="stat-total-costs" style="color: #107c41;">0 ج.م</strong>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #d97706;">
+              <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label" id="lbl-stat-today-meals">طلبات اليوم</span>
+              <strong class="stat-val" id="stat-today-meals">0</strong>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.15); color: #6366f1;">
+              <i class="fa-solid fa-shop"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label" id="lbl-stat-top-restaurant">المطعم الأكثر طلباً</span>
+              <strong class="stat-val" id="stat-top-restaurant" style="font-size: 1.15rem;">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE IN-PROGRESS ATTENDEE ORDERS CARD -->
+        <div class="admin-live-session-card" id="admin-live-session-panel">
+          <div class="live-session-header">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <span class="live-pulse-dot" style="width: 14px; height: 14px;"></span>
+              <div>
+                <h3 style="font-size: 1.25rem; font-weight: 900; color: #ffffff;">طلبات المتدربين الحالية لتدريب اليوم (Live Active Session)</h3>
+                <p style="font-size: 0.85rem; color: #cbd5e1;" id="admin-live-session-subtitle">Cybersecurity & Cloud Systems • Lab 101 (Batch #24)</p>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn-pill" id="btn-admin-live-excel" style="background: #107c41; color: #ffffff; border: none; font-weight: 800;">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>تحميل إكسيل طلبات اليوم</span>
+              </button>
+              <button class="btn-pill" id="btn-admin-live-pdf" style="background: var(--itqan-blue-500); color: #ffffff; border: none; font-weight: 800;">
+                <i class="fa-solid fa-print"></i>
+                <span>طباعة / PDF فوري للطلبات</span>
+              </button>
+              <button class="btn-pill" id="btn-admin-live-finalize" style="background: var(--itqan-green-500); color: #0c1836; border: none; font-weight: 800;">
+                <i class="fa-solid fa-check-double"></i>
+                <span>اعتماد الطلب وترحيله للسجل</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Attendee Table Breakdown -->
+          <div class="table-responsive" style="background: var(--bg-card); border-radius: var(--radius-md); margin-top: 1rem;">
+            <table class="admin-orders-table">
+              <thead>
+                <tr style="background: var(--bg-main);">
+                  <th>#</th>
+                  <th>اسم المتدرب (Attendee Name)</th>
+                  <th>الوجبة المختارة (Selected Meal)</th>
+                  <th>المطعم (Restaurant)</th>
+                  <th>ملاحظات خاصة (Notes)</th>
+                  <th>وقت التسجيل</th>
+                  <th style="text-align: center;">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="admin-live-attendees-tbody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MULTI-DAY TRAINING BATCH COST & EXPORT CARD -->
+        <div class="admin-multiday-card" id="admin-multiday-summary-card">
+          <div class="multiday-card-header">
+            <div class="multiday-header-title">
+              <div class="multiday-header-icon">
+                <i class="fa-solid fa-layer-group"></i>
+              </div>
+              <div>
+                <h3 id="lbl-multiday-title">تقرير وتجميع تكاليف الدورة متعددة الأيام (1 إلى 5 أيام)</h3>
+                <p id="lbl-multiday-sub">تجميع طلبيات نفس المجموعة التدريبية (Batch) وتصدير تقرير الإكسيل الشامل وفاتورة الحسابات الرسمية</p>
+              </div>
+            </div>
+
+            <div class="multiday-header-actions">
+              <div class="batch-select-wrap">
+                <label for="select-multiday-batch"><i class="fa-solid fa-filter"></i> الدورة / المجموعة:</label>
+                <select id="select-multiday-batch" class="admin-select">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <button class="btn-pill" id="btn-export-batch-excel" style="background: #107c41; color: #ffffff; border: none; font-weight: 800;" title="تصدير شيت إكسيل شامل لجميع أيام الدورة مع تفاصيل كل متدرب">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>تقرير الدورة إكسيل (.xlsx)</span>
+              </button>
+
+              <button class="btn-pill" id="btn-print-batch-invoice" style="background: var(--itqan-blue-500); color: #ffffff; border: none; font-weight: 800;" title="طباعة فاتورة رسمية شاملة بجميع الأيام والتكاليف">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span>فاتورة الدورة الشاملة (A4)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Batch Metrics Summary -->
+          <div class="multiday-metrics-bar" id="multiday-metrics-container">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Day-by-day table for the selected Batch -->
+          <div class="table-responsive" style="margin-top: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+            <table class="admin-orders-table">
+              <thead>
+                <tr style="background: var(--bg-main);">
+                  <th>اليوم التدريبي (Day)</th>
+                  <th>التاريخ والوقت</th>
+                  <th>المطعم المعتمد</th>
+                  <th>تفاصيل الوجبات والأسعار</th>
+                  <th style="text-align: center;">العدد</th>
+                  <th style="text-align: center;">تكلفة اليوم</th>
+                  <th>الحالة</th>
+                  <th style="text-align: center;">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="multiday-orders-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+              <tfoot id="multiday-orders-tfoot">
+                <!-- Grand total row -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Filters & Search Toolbar -->
+        <div class="admin-toolbar">
+          <div class="admin-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="admin-search-input" class="admin-search-input" placeholder="بحث باسم الدورة، المحاضر، رقم الطلب، أو الوجبة...">
+          </div>
+
+          <div class="admin-filter-group">
+            <select id="admin-filter-restaurant" class="admin-select">
+              <option value="all">جميع المطاعم</option>
+              <option value="awlad-tata">أولاد طاطا</option>
+              <option value="hadramout-antar">حضرموت عنتر</option>
+              <option value="ibn-al-sham">ابن الشام</option>
+              <option value="primos-pizza">بريموس بيتزا</option>
+            </select>
+
+            <select id="admin-filter-status" class="admin-select">
+              <option value="all">جميع الحالات</option>
+              <option value="pending">قيد التجهيز (Pending)</option>
+              <option value="ordered">تم إرساله للمطعم (Ordered)</option>
+              <option value="delivered">تم الاستلام (Delivered)</option>
+              <option value="cancelled">ملغي (Cancelled)</option>
+            </select>
+
+            <button class="btn-admin-danger" id="btn-admin-clear-all" title="مسح سجل الطلبات">
+              <i class="fa-solid fa-trash"></i>
+              <span id="lbl-btn-clear-db">مسح السجل</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Orders Data Table Container -->
+        <div class="admin-table-card">
+          <div class="table-responsive">
+            <table class="admin-orders-table">
+              <thead>
+                <tr>
+                  <th>رقم الطلب #</th>
+                  <th>التاريخ واليوم</th>
+                  <th>الدورة والمحاضر</th>
+                  <th>المطعم</th>
+                  <th>تفاصيل الوجبات والأسعار</th>
+                  <th style="text-align: center;">العدد</th>
+                  <th style="text-align: center;">إجمالي التكلفة</th>
+                  <th>حالة الطلب</th>
+                  <th style="text-align: center;">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-tbody">
+                <!-- Dynamically populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="admin-empty-state" class="admin-empty-state" style="display: none;">
+            <i class="fa-solid fa-clipboard-list" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 0.75rem;"></i>
+            <h4>لا توجد طلبيات مسجلة حتى الآن</h4>
+            <p>عند تأكيد أي طلبية من شاشة المتدربين سيتم حفظها هنا تلقائياً في قاعدة البيانات وشيت الإكسيل.</p>
+          </div>
+        </div>
+
+      </div>
+      <!-- END TAB 1 -->
+
+      <!-- TAB 2: Menu & Restaurant Manager Content -->
+      <div id="admin-tab-menus-content" style="display: none;">
+        <div class="menu-manager-header">
+          <div>
+            <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+              <i class="fa-solid fa-utensils" style="color: var(--itqan-green-600);"></i> قوائم الطعام والمطاعم المعتمدة
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              يمكنك إضافة مطاعم جديدة، تحديد أرقام الهواتف وشريط التميز، وإضافة الوجبات بالأسعار والتفاصيل الكاملة
+            </p>
+          </div>
+          <button class="btn-pill" id="btn-admin-add-restaurant" style="background: var(--itqan-green-500); color: #0c1836; border: none; font-weight: 800; font-size: 0.95rem; padding: 0.75rem 1.25rem;">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>إضافة مطعم وقائمة طعام جديدة</span>
+          </button>
+        </div>
+
+        <!-- Grid of All Restaurants & Menus -->
+        <div class="menu-manager-grid" id="admin-menu-manager-grid">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+      <!-- END TAB 2 -->
+
+    </section>
+
+  </main>
+
+  <!-- MODAL: Projector QR Code Modal -->
+  <div class="modal-overlay" id="modal-qr-projector">
+    <div class="modal-card qr-modal-card">
+      <div class="modal-header">
+        <h3>
+          <i class="fa-solid fa-qrcode"></i>
+          <span>امسح الـ QR بهاتفك لتسجيل وجبتك | Scan to Order</span>
+        </h3>
+        <button class="modal-close" id="btn-close-qr-modal">&times;</button>
+      </div>
+
+      <div class="modal-body qr-modal-body">
+        
+        <div class="qr-projector-container">
+          
+          <!-- Instructions -->
+          <div class="qr-instructions">
+            <div class="qr-step-badge">1</div>
+            <div>
+              <h4 style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);">افتح كاميرا الهاتف وامسح الكود</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">أو استخدم قارئ الـ QR لفتح قائمة الطعام مباشرة.</p>
+            </div>
+          </div>
+
+          <div class="qr-instructions">
+            <div class="qr-step-badge">2</div>
+            <div>
+              <h4 style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);">اكتب اسمك واختر وجبتك المفضلة</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">سيتم تسجيل طلبك تلقائياً على شاشة المحاضر.</p>
+            </div>
+          </div>
+
+          <!-- Live Projector Countdown Clock Widget -->
+          <div class="qr-projector-timer-box" id="qr-modal-timer-box">
+            <div class="qr-timer-inner">
+              <i class="fa-solid fa-hourglass-half fa-spin-pulse" id="qr-timer-icon" style="color: var(--itqan-green-500);"></i>
+              <span id="qr-timer-label">متبقي على قفل الطلبات:</span>
+              <strong id="qr-timer-digits" class="qr-timer-clock">15:00</strong>
+            </div>
+          </div>
+
+          <!-- Dynamic QR Code Container -->
+          <div class="qr-canvas-box">
+            <div id="projector-qrcode"></div>
+            <div class="qr-hub-badge">
+              <i class="fa-solid fa-utensils"></i> ITQAN HUB MENU
+            </div>
+          </div>
+
+          <!-- Session Metadata Pill -->
+          <div class="qr-session-tag" id="qr-modal-session-tag">
+            <span>Cybersecurity Lab 101</span> • <strong>Batch #24</strong>
+          </div>
+
+          <!-- Shareable Link Box -->
+          <div class="qr-url-box">
+            <input type="text" id="qr-shareable-url" class="qr-url-input" readonly>
+            <button class="btn-pill" id="btn-copy-qr-link" style="background: var(--itqan-blue-500); color: #ffffff; border: none;">
+              <i class="fa-solid fa-copy"></i>
+              <span>نسخ الرابط</span>
+            </button>
+            <button class="btn-pill" id="btn-open-attendee-tab" style="background: var(--itqan-green-500); color: #0c1836; border: none; font-weight: 800;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span>فتح كمتدرب تجريبي</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Floating Summary Bar -->
+  <div class="floating-order-bar hidden" id="floating-summary-bar">
+    <div class="floating-container">
+      <div class="floating-summary-info">
+        <div class="floating-count-badge">
+          <div class="count-circle" id="floating-total-count">0</div>
+          <div class="count-text">
+            <h4 id="lbl-floating-title">إجمالي الوجبات المحددة</h4>
+            <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+              <p id="floating-selected-restaurant-name" style="margin: 0;">مطعم: أولاد طاطا</p>
+              <span class="floating-cost-badge" id="floating-total-cost">0 ج.م</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="floating-actions">
+        <button class="btn-clear-order" id="btn-clear-current-order" title="تصفير الوجبات">
+          <i class="fa-solid fa-trash-can"></i>
+          <span id="lbl-btn-clear">تصفير العدادات</span>
+        </button>
+        <button class="btn-review-order" id="btn-open-review-modal">
+          <i class="fa-solid fa-file-invoice"></i>
+          <span id="lbl-btn-review">عرض تقرير الطلب وحفظه</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Order Review, Print, PDF & Excel Export -->
+  <div class="modal-overlay" id="modal-order-review">
+    <div class="modal-card">
+      
+      <div class="modal-header">
+        <h3>
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span id="modal-review-title">تقرير طلبية طعام المتدربين - ITQAN HUB</span>
+        </h3>
+        <button class="modal-close" id="btn-close-review-modal">&times;</button>
+      </div>
+
+      <div class="modal-body" id="order-review-body">
+        <!-- Review details rendered by JS -->
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-pill" id="btn-back-to-edit" style="color: var(--text-main); background: var(--bg-main); border: 1px solid var(--border-light);">
+          <i class="fa-solid fa-pen"></i>
+          <span id="lbl-btn-back-edit">تعديل الوجبات</span>
+        </button>
+
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn-pill" id="btn-copy-whatsapp" style="background: #25d366; color: #ffffff; border: none;" title="نسخ رسالة واتساب جاهزة">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span id="lbl-btn-whatsapp">نسخ للواتساب</span>
+          </button>
+
+          <button class="btn-pill" id="btn-print-order" style="background: var(--itqan-navy-900); color: #ffffff; border: none;">
+            <i class="fa-solid fa-print"></i>
+            <span id="lbl-btn-print">طباعة مباشرة</span>
+          </button>
+
+          <button class="btn-pill" id="btn-print-thermal" style="background: #334155; color: #ffffff; border: none;" title="طباعة بون حراري مخصص للاستلام والريسبشن">
+            <i class="fa-solid fa-receipt"></i>
+            <span id="lbl-btn-thermal">بون استلام (80mm)</span>
+          </button>
+
+          <button class="btn-pill" id="btn-export-single-excel" style="background: #107c41; color: #ffffff; border: none;" title="حفظ هذا الطلب في إكسيل">
+            <i class="fa-solid fa-file-excel"></i>
+            <span id="lbl-btn-single-excel">تصدير إكسيل</span>
+          </button>
+
+          <button class="btn-pill" id="btn-download-pdf" style="background: var(--itqan-blue-500); color: #ffffff; border: none;">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span id="lbl-btn-download-pdf">تنزيل PDF وحفظ الطلب</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: Admin Login Authentication -->
+  <div class="modal-overlay" id="modal-admin-login">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>
+          <i class="fa-solid fa-lock"></i>
+          <span id="lbl-admin-auth-title">تسجيل دخول مسؤول النظام</span>
+        </h3>
+        <button class="modal-close" id="btn-close-admin-login">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-admin-login">
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="width: 60px; height: 60px; background: rgba(0, 91, 148, 0.1); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--itqan-blue-500); font-size: 1.6rem; margin-bottom: 0.5rem;">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h4 style="font-size: 1.1rem; color: var(--text-main);">ITQAN HUB Admin Portal</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">يرجى إدخال اسم المستخدم وكلمة المرور للمتابعة</p>
+          </div>
+
+          <div class="form-group">
+            <label for="admin-user-input">اسم المستخدم (Username):</label>
+            <input type="text" id="admin-user-input" class="form-control" placeholder="admin" required autocomplete="username">
+          </div>
+
+          <div class="form-group">
+            <label for="admin-pass-input">كلمة المرور (Password):</label>
+            <input type="password" id="admin-pass-input" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+
+          <div id="admin-login-error" style="display: none; color: #ef4444; font-size: 0.85rem; font-weight: bold; margin-bottom: 1rem; text-align: center;">
+            <i class="fa-solid fa-circle-exclamation"></i> اسم المستخدم أو كلمة المرور غير صحيحة!
+          </div>
+
+          <button type="submit" class="btn-select-restaurant" style="width: 100%; justify-content: center; padding: 0.85rem;">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>دخول لوحة التحكم</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Admin Order Details Inspection -->
+  <div class="modal-overlay" id="modal-admin-order-details">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>
+          <i class="fa-solid fa-file-lines"></i>
+          <span id="admin-detail-title">تفاصيل الطلبية</span>
+        </h3>
+        <button class="modal-close" id="btn-close-admin-detail">&times;</button>
+      </div>
+
+      <div class="modal-body" id="admin-order-detail-content">
+        <!-- Filled by JS -->
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-pill" id="btn-close-admin-detail-footer">إغلاق</button>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn-pill" id="btn-detail-print-thermal" style="background: #334155; color: #ffffff; border: none;" title="طباعة بون حراري">
+            <i class="fa-solid fa-receipt"></i> بون 80mm
+          </button>
+          <button class="btn-pill" id="btn-detail-export-excel" style="background: #107c41; color: #ffffff; border: none;">
+            <i class="fa-solid fa-file-excel"></i> تصدير إكسيل
+          </button>
+          <button class="btn-pill" id="btn-detail-download-pdf" style="background: var(--itqan-blue-500); color: #ffffff; border: none;">
+            <i class="fa-solid fa-file-pdf"></i> تحميل PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Training Session Details -->
+  <div class="modal-overlay" id="modal-session-edit">
+    <div class="modal-card" style="max-width: 540px;">
+      
+      <div class="modal-header">
+        <h3>
+          <i class="fa-solid fa-sliders"></i>
+          <span id="modal-session-title">بيانات الورشة التدريبية والمحاضر</span>
+        </h3>
+        <button class="modal-close" id="btn-close-session-modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-session-info">
+          <div class="form-group">
+            <label for="input-course-name" id="lbl-form-course">اسم الكورس / البرنامج التدريبي:</label>
+            <input type="text" id="input-course-name" class="form-control" value="Cybersecurity & Cloud Systems" required placeholder="مثال: Full Stack Web Development">
+          </div>
+
+          <div class="form-group">
+            <label for="input-instructor-name" id="lbl-form-instructor">اسم المحاضر / المشرف:</label>
+            <input type="text" id="input-instructor-name" class="form-control" value="Eng. Instructor" required placeholder="اسم المحاضر">
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-room-name" id="lbl-form-room">رقم القاعة / المعمل:</label>
+              <input type="text" id="input-room-name" class="form-control" value="Lab 101" placeholder="مثال: Room A / Lab 2">
+            </div>
+
+            <div class="form-group">
+              <label for="input-batch-code" id="lbl-form-batch">كود المجموعة / Batch:</label>
+              <input type="text" id="input-batch-code" class="form-control" value="Batch #24" placeholder="مثال: Batch 12">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-total-days" id="lbl-form-total-days">إجمالي مدة التدريب (الأيام):</label>
+              <select id="input-total-days" class="form-control">
+                <option value="1">يوم واحد (1 Day)</option>
+                <option value="2">يومان (2 Days)</option>
+                <option value="3" selected>3 أيام (3 Days)</option>
+                <option value="4">4 أيام (4 Days)</option>
+                <option value="5">5 أيام (5 Days)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="input-training-day" id="lbl-form-training-day">اليوم التدريبي الحالي للطلب:</label>
+              <select id="input-training-day" class="form-control">
+                <option value="1" selected>اليوم الأول (Day 1)</option>
+                <option value="2">اليوم الثاني (Day 2)</option>
+                <option value="3">اليوم الثالث (Day 3)</option>
+                <option value="4">اليوم الرابع (Day 4)</option>
+                <option value="5">اليوم الخامس (Day 5)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-session-notes" id="lbl-form-notes">ملاحظات إضافية للتوصيل:</label>
+            <input type="text" id="input-session-notes" class="form-control" placeholder="مثال: الاستلام الساعة 2:30 ظهراً عند الاستقبال">
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button class="btn-pill" id="btn-cancel-session" style="color: var(--text-main); background: var(--bg-main); border: 1px solid var(--border-light);">إلغاء</button>
+        <button class="btn-pill" id="btn-save-session" style="background: var(--itqan-blue-500); color: #ffffff; border: none;">حفظ البيانات</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Restaurant & Menu -->
+  <div class="modal-overlay" id="modal-manage-menu">
+    <div class="modal-card" style="max-width: 840px;">
+      <div class="modal-header">
+        <h3>
+          <i class="fa-solid fa-utensils"></i>
+          <span id="modal-manage-menu-title">إضافة مطعم وقائمة طعام جديدة</span>
+        </h3>
+        <button class="modal-close" id="btn-close-manage-menu-modal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+        <form id="form-manage-restaurant">
+          <input type="hidden" id="input-rest-id" value="">
+          
+          <h4 style="font-size: 1rem; font-weight: 800; color: var(--itqan-blue-500); margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.35rem;">
+            <i class="fa-solid fa-store"></i> بيانات المطعم الأساسية (Restaurant Details)
+          </h4>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-rest-name-ar">اسم المطعم بالعربي *</label>
+              <input type="text" id="input-rest-name-ar" class="form-control" placeholder="مثال: مطعم الشرق الأوسط" required>
+            </div>
+            <div class="form-group">
+              <label for="input-rest-name-en">Restaurant Name (EN) *</label>
+              <input type="text" id="input-rest-name-en" class="form-control" placeholder="e.g. Middle East Grills" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-rest-cat-ar">تصنيف المأكولات بالعربي</label>
+              <input type="text" id="input-rest-cat-ar" class="form-control" placeholder="مثال: مشويات وساندوتشات فاخرة">
+            </div>
+            <div class="form-group">
+              <label for="input-rest-cat-en">Category (EN)</label>
+              <input type="text" id="input-rest-cat-en" class="form-control" placeholder="e.g. Grills & Sandwiches">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-rest-hotline">الخط الساخن / التليفون *</label>
+              <input type="text" id="input-rest-hotline" class="form-control" placeholder="مثال: 19888 / 01000000000" required>
+            </div>
+            <div class="form-group">
+              <label for="input-rest-color">لون السمة المميز للمطعم</label>
+              <input type="color" id="input-rest-color" class="form-control" value="#005b94" style="height: 42px; padding: 2px;">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-rest-badge-ar">شريط التميز (Badge AR)</label>
+              <input type="text" id="input-rest-badge-ar" class="form-control" placeholder="مثال: مأكولات شرقية">
+            </div>
+            <div class="form-group">
+              <label for="input-rest-badge-en">Badge Text (EN)</label>
+              <input type="text" id="input-rest-badge-en" class="form-control" placeholder="e.g. Oriental Specials">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-rest-icon">أيقونة أو رمز المطعم</label>
+            <select id="input-rest-icon" class="form-control">
+              <option value="fa-utensils">أدوات طعام (Utensils)</option>
+              <option value="fa-bowl-food">طاجن / طبق (Bowl Food)</option>
+              <option value="fa-burger">برجر وساندوتش (Burger)</option>
+              <option value="fa-pizza-slice">بيتزا (Pizza)</option>
+              <option value="fa-fish">أسماك ومأكولات بحرية (Seafood)</option>
+              <option value="fa-drumstick-bite">دجاج ومشويات (Chicken)</option>
+              <option value="fa-fire">مشويات على الفحم (Grills)</option>
+              <option value="fa-mug-hot">مشروبات ومخبوزات (Cafe)</option>
+            </select>
+          </div>
+
+          <!-- Dynamic Meals Section -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+            <h4 style="font-size: 1rem; font-weight: 800; color: var(--itqan-blue-500); margin: 0;">
+              <i class="fa-solid fa-list-check"></i> وجبات قائمة الطعام والأسعار (Menu Meals)
+            </h4>
+            <button type="button" class="btn-pill" id="btn-builder-add-meal" style="background: var(--itqan-blue-500); color: #ffffff; border: none; font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+              <i class="fa-solid fa-plus"></i> إضافة وجبة للقائمة
+            </button>
+          </div>
+
+          <div id="menu-builder-meals-container">
+            <!-- Meal rows inserted dynamically by JS -->
+          </div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button type="button" class="btn-pill" id="btn-cancel-manage-menu" style="background: var(--bg-main); border: 1px solid var(--border-light);">إلغاء</button>
+        <button type="button" class="btn-pill" id="btn-save-manage-menu" style="background: var(--itqan-green-500); color: #0c1836; border: none; font-weight: 800;">
+          <i class="fa-solid fa-floppy-disk"></i> حفظ المطعم وقائمة الوجبات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Container for PDF Rendering (Letterhead A4 Document) -->
+  <div id="pdf-print-area">
+    <div class="pdf-document" id="pdf-content-wrapper">
+      <!-- Generated dynamically for clean vector PDF print output -->
+    </div>
+  </div>
+
+  <!-- Hidden Container for 80mm POS Thermal Slip Printing -->
+  <div id="thermal-print-area">
+    <div class="thermal-receipt" id="thermal-content-wrapper">
+      <!-- Generated dynamically for 80mm POS thermal printers -->
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Application Logic Scripts -->
+  <script src="restaurants-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
